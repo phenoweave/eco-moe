@@ -1,0 +1,249 @@
+{
+  "header": {
+    "magic": "RSC",
+    "edition": "origin",
+    "rsc_version": "1.0.0",
+    "engine_version": "0.2.0",
+    "type": "RSC_World"
+  },
+  "body": {
+    "name": "env_baseline",
+    "simulation": {
+      "stop_condition": "t >= 10.0",
+      "environment": {
+        "gravity_acceleration": -9.81
+      },
+      "time": {
+        "dt_ratio": 1,
+        "dt_rigidbody_contact_and_constraint_update": 0.0001
+      },
+      "soft_body": {
+        "internal_damping_z": 0.5,
+        "contact_damping_z": 0.2,
+        "global_damping_z": 0.03,
+        "integration_frequency_multiplier": 3,
+        "link_max_compression": 0.6
+      },
+      "rigid_body": {
+        "constraint_iterations": 10,
+        "constraint_position_correction_ratio": 0.01,
+        "constraint_stiffness_auto_adjust_step": 0,
+        "contact_iterations": 0,
+        "contact_position_correction_iterations": 0,
+        "linear_damping_z": 0.0,
+        "angular_damping_z": 0.0
+      },
+      "sentinel": {
+        "is_enabled": false,
+        "degenerate_min_dt": 0.000001
+      },
+      "control": {
+        "frequency": 10
+      },
+      "record": {
+        "frequency": 30
+      },
+      "vision": {
+        "denoise": {
+          "svgf": {
+            "atrous_iterations": 3,
+            "atrous_min_passes": 1,
+            "sigma_color": 1.5,
+            "sigma_normal": 128.0,
+            "sigma_depth": 0.1,
+            "temporal_alpha": 0.2,
+            "temporal_alpha_moments": 0.2,
+            "temporal_min_history": 2.0
+          }
+        }
+      }
+    },
+    "resources": [
+      {
+        "type": "RSC_TextureConstant",
+        "data": {
+          "name": "sky#albedo",
+          "value": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "type": "RSC_TextureConstant",
+        "data": {
+          "name": "floor#albedo",
+          "value": [
+            0.7843137255,
+            0.7843137255,
+            0.7843137255
+          ]
+        }
+      },
+      {
+        "type": "RSC_TextureConstant",
+        "data": {
+          "name": "material_0#albedo",
+          "value": [
+            0.3921568627,
+            0.3921568627,
+            0.3921568627
+          ]
+        }
+      },
+      {
+        "type": "RSC_TextureConstant",
+        "data": {
+          "name": "material_1#albedo",
+          "value": [
+            0.0,
+            0.7843137255,
+            0.0
+          ]
+        }
+      }
+    ],
+    "essences": [
+      {
+        "type": "RSC_Material",
+        "data": {
+          "name": "floor"
+        }
+      },
+      {
+        "type": "RSC_MaterialPhysicalPropertyFixed",
+        "data": {
+          "name": "floor#phys",
+          "material_reference": "floor"
+        }
+      },
+      {
+        "type": "RSC_MaterialOpticalPropertySimpleMicrofacet",
+        "data": {
+          "name": "floor#optic",
+          "material_reference": "floor",
+          "albedo_texture_reference": "floor#albedo"
+        }
+      },
+      {
+        "type": "RSC_Material",
+        "data": {
+          "name": "material_0"
+        }
+      },
+      {
+        "type": "RSC_MaterialPhysicalPropertySoft",
+        "data": {
+          "name": "material_0#phys",
+          "material_reference": "material_0",
+          "elastic_modulus": 30000.0,
+          "density": 800,
+          "poissons_ratio": 0.35,
+          "min_expansion": -0.5,
+          "max_expansion": 0.5
+        }
+      },
+      {
+        "type": "RSC_MaterialOpticalPropertySimpleMicrofacet",
+        "data": {
+          "name": "material_0#optic",
+          "material_reference": "material_0",
+          "albedo_texture_reference": "material_0#albedo"
+        }
+      },
+      {
+        "type": "RSC_Material",
+        "data": {
+          "name": "material_1"
+        }
+      },
+      {
+        "type": "RSC_MaterialPhysicalPropertyRigid",
+        "data": {
+          "name": "material_1#phys",
+          "material_reference": "material_1",
+          "density": 1500
+        }
+      },
+      {
+        "type": "RSC_MaterialOpticalPropertySimpleMicrofacet",
+        "data": {
+          "name": "material_1#optic",
+          "material_reference": "material_1",
+          "albedo_texture_reference": "material_1#albedo"
+        }
+      },
+      {
+        "type": "RSC_MaterialPairPropertyCoulombFriction",
+        "data": {
+          "name": "floor_material_0#friction",
+          "first_material_reference": "floor",
+          "second_material_reference": "material_0",
+          "u_static": 1.0,
+          "u_dynamic": 0.8
+        }
+      },
+      {
+        "type": "RSC_MaterialPairPropertyCoulombFriction",
+        "data": {
+          "name": "floor_material_1#friction",
+          "first_material_reference": "floor",
+          "second_material_reference": "material_1",
+          "u_static": 1.0,
+          "u_dynamic": 0.8
+        }
+      },
+      {
+        "type": "RSC_MaterialPairPropertyCoulombFriction",
+        "data": {
+          "name": "material_0_material_0#friction",
+          "first_material_reference": "material_0",
+          "second_material_reference": "material_0",
+          "u_static": 0.6,
+          "u_dynamic": 0.4
+        }
+      },
+      {
+        "type": "RSC_MaterialPairPropertyCoulombFriction",
+        "data": {
+          "name": "material_0_material_1#friction",
+          "first_material_reference": "material_0",
+          "second_material_reference": "material_1",
+          "u_static": 1.0,
+          "u_dynamic": 0.8
+        }
+      },
+      {
+        "type": "RSC_MaterialPairPropertyCoulombFriction",
+        "data": {
+          "name": "material_1_material_1#friction",
+          "first_material_reference": "material_1",
+          "second_material_reference": "material_1",
+          "u_static": 1.0,
+          "u_dynamic": 0.8
+        }
+      }
+    ],
+    "entities": [
+      {
+        "type": "RSC_CosmicBackgroundUniform",
+        "data": {
+          "name": "sky",
+          "texture_reference": "sky#albedo"
+        }
+      },
+      {
+        "type": "RSC_FloorFlat",
+        "data": {
+          "name": "floor",
+          "material_reference": "floor"
+        }
+      }
+    ],
+    "records": [],
+    "signals": [],
+    "recorders": [],
+    "controllers": []
+  }
+}
