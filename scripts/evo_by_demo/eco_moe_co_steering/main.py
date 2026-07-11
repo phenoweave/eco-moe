@@ -792,7 +792,7 @@ class RobotEvolution:
                         )
                         selected_manual_expert_weights.append(selected_weight)
                         # Reweight
-                        robot_report_scores[robot_id] *= np.pow(
+                        robot_report_scores[robot_id] *= np.power(
                             selected_weight, self.individual_scale_alpha
                         )
 
@@ -1438,7 +1438,7 @@ if __name__ == "__main__":
     # Simulation and general configurations
     base_seed = 42
     voxel_size = 0.01
-    max_torque = 8
+    max_torque = 6
     min_actions = 60
     max_epochs = 320
 

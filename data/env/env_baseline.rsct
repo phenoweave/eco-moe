@@ -15,14 +15,14 @@
       },
       "time": {
         "dt_ratio": 1,
-        "dt_rigidbody_contact_and_constraint_update": 0.0001
+        "dt_rigidbody_contact_and_constraint_update": 0.00025
       },
       "soft_body": {
         "internal_damping_z": 0.5,
         "contact_damping_z": 0.2,
         "global_damping_z": 0.03,
         "integration_frequency_multiplier": 3,
-        "link_max_compression": 0.6
+        "link_max_compression": 0.8
       },
       "rigid_body": {
         "constraint_iterations": 10,
@@ -34,7 +34,7 @@
         "angular_damping_z": 0.0
       },
       "sentinel": {
-        "is_enabled": false,
+        "is_enabled": true,
         "degenerate_min_dt": 0.000001
       },
       "control": {
@@ -200,8 +200,8 @@
           "name": "material_0_material_0#friction",
           "first_material_reference": "material_0",
           "second_material_reference": "material_0",
-          "u_static": 0.6,
-          "u_dynamic": 0.4
+          "u_static": 1.0,
+          "u_dynamic": 0.8
         }
       },
       {

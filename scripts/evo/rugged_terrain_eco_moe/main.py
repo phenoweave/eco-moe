@@ -1295,7 +1295,7 @@ if __name__ == "__main__":
     env_floor_size = 5.0  # in meters
     base_seed = 47
     voxel_size = 0.01
-    max_torque = 8
+    max_torque = 6
     min_actions = 60
     max_epochs = 800
 

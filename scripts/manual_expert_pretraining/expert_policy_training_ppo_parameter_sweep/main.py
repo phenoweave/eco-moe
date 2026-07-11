@@ -961,7 +961,7 @@ if __name__ == "__main__":
     # Simulation and general configurations
     base_seed = 42
     voxel_size = 0.01
-    max_torque = 8
+    max_torque = 6
     min_actions = 60
     observation_frequency = 10
     max_epochs = args.max_epochs

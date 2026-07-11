@@ -26,6 +26,7 @@ class RobotBuilder:
         valid_min_joint_num: int = 1,
         valid_max_connected_components: int = 2,
         min_rigid_volume: int = 64,
+        max_total_rigid_volume: int = 20000,
         min_rigid_volume_to_contact_surface_ratio: float = 2.0,
         min_cycle_contact_size: int = 5,
         max_joint_adjacent_distance: int = 2,
@@ -36,7 +37,8 @@ class RobotBuilder:
         self.valid_min_rigid_ratio = valid_min_rigid_ratio
         self.valid_min_joint_num = valid_min_joint_num
         self.valid_max_connected_components = valid_max_connected_components
-        self.min_rigid_segment_size = min_rigid_volume
+        self.min_rigid_volume = min_rigid_volume
+        self.max_total_rigid_volume = max_total_rigid_volume
         self.min_rigid_volume_to_contact_surface_ratio = (
             min_rigid_volume_to_contact_surface_ratio
         )
@@ -133,9 +135,7 @@ class RobotBuilder:
         else:
             is_not_empty, is_rigid, rigid_segments, joints = result
 
-        body_rsc, z_offset = self.build_body_rsc(
-            is_not_empty, is_rigid, rigid_segments
-        )
+        body_rsc, z_offset = self.build_body_rsc(is_not_empty, is_rigid, rigid_segments)
         constraint_rscs = self.build_constraint_rscs(
             joints, z_offset, hinge_limit_min, hinge_limit_max, hinge_max_torque
         )
@@ -274,9 +274,7 @@ class RobotBuilder:
 
         occupied = self.log["is_not_empty"].astype(bool)
         rigid = self.log["is_rigid_final"].astype(bool)
-        segments = self.log[
-            "segment_ids_separate_rigid_segments_and_get_joints"
-        ]
+        segments = self.log["segment_ids_separate_rigid_segments_and_get_joints"]
 
         figure = Figure(figsize=(12, 4), dpi=100, facecolor="white")
         FigureCanvasAgg(figure)
@@ -380,7 +378,13 @@ class RobotBuilder:
         # calculate the statistics
         non_empty = modified > 0
         rigidity = modified > 1
-        rigid_ratio = (np.sum(rigidity) + 1) / (np.sum(non_empty) + 1)
+        rigid_total_volume = np.sum(rigidity)
+        rigid_ratio = (rigid_total_volume + 1) / (np.sum(non_empty) + 1)
+        if rigid_total_volume > self.max_total_rigid_volume:
+            self.log["invalid_reason"] = (
+                f"Exceeds max total rigid volume {self.max_total_rigid_volume}, Volume: {rigid_total_volume}"
+            )
+            return None
         if rigid_ratio < self.valid_min_rigid_ratio:
             self.log["invalid_reason"] = (
                 f"Below min rigid ratio {self.valid_min_rigid_ratio}, Ratio: {rigid_ratio}"
@@ -404,7 +408,7 @@ class RobotBuilder:
 
         # Processing
         segment_ids = self.eliminate_small_regions(
-            segment_ids, min_volume=self.min_rigid_segment_size
+            segment_ids, min_volume=self.min_rigid_volume
         )
         self.log["segment_ids_eliminate_small_region"] = segment_ids
 
